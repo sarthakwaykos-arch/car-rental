@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveEasy - Car Rental</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --card: #1e2333;
+    --accent: #f5a623;
+    --accent2: #e8541e;
+    --text: #eef0f6;
+    --muted: #8a8fa8;
+    --border: #2a2f44;
+    --green: #22c55e;
+    --radius: 14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+  /* ──── NAV ──── */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 32px; height:64px;
+    background:rgba(15,17,23,0.92); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; color:var(--accent); letter-spacing:-0.5px; }
+  .logo span { color:var(--text); }
+  .nav-links { display:flex; gap:8px; }
+  .nav-links button {
+    background:none; border:none; color:var(--muted); font-family:'DM Sans',sans-serif;
+    font-size:.9rem; padding:8px 14px; border-radius:8px; cursor:pointer; transition:.2s;
+  }
+  .nav-links button:hover, .nav-links button.active { color:var(--text); background:var(--surface); }
+  .nav-right { display:flex; gap:10px; align-items:center; }
+  #loginBtn {
+    background:var(--accent); color:#000; border:none; padding:8px 20px;
+    border-radius:8px; font-family:'DM Sans',sans-serif; font-weight:600; cursor:pointer; transition:.2s;
+  }
+  #loginBtn:hover { background:#f0b840; }
+  #userDisplay { font-size:.88rem; color:var(--accent); display:none; }
+
+  /* ──── PAGES ──── */
+  .page { display:none; padding-top:64px; min-height:100vh; }
+  .page.active { display:block; }
+
+  /* ──── HOME ──── */
+  .hero {
+    position:relative; height:calc(100vh - 64px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; overflow:hidden; padding:0 20px;
+  }
+  .hero-bg {
+    position:absolute; inset:0; z-index:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(245,166,35,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 80% 80%, rgba(232,84,30,0.08) 0%, transparent 60%),
+                #0f1117;
+  }
+  .hero-content { position:relative; z-index:2; max-width:700px; }
+  .greeting-badge {
+    display:inline-block; background:var(--surface); border:1px solid var(--border);
+    padding:6px 16px; border-radius:999px; font-size:.85rem; color:var(--accent); margin-bottom:20px;
+    animation: fadeUp .6s ease both;
+  }
+  .hero h1 {
+    font-family:'Syne',sans-serif; font-size:clamp(2.4rem,6vw,4.2rem);
+    font-weight:800; line-height:1.1; margin-bottom:18px;
+    animation: fadeUp .6s .1s ease both;
+  }
+  .hero h1 span { color:var(--accent); }
+  .hero p { color:var(--muted); font-size:1.1rem; margin-bottom:36px; animation: fadeUp .6s .2s ease both; }
+  .hero-cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; animation: fadeUp .6s .3s ease both; }
+  .btn-primary {
+    background:var(--accent); color:#000; border:none; padding:14px 32px;
+    border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer; transition:.2s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .btn-primary:hover { background:#f0b840; transform:translateY(-2px); }
+  .btn-outline {
+    background:none; border:1.5px solid var(--border); color:var(--text);
+    padding:14px 28px; border-radius:10px; font-size:1rem; cursor:pointer; transition:.2s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+  .stats { display:flex; gap:40px; justify-content:center; margin-top:56px; flex-wrap:wrap; animation: fadeUp .6s .4s ease both; }
+  .stat { text-align:center; }
+  .stat strong { display:block; font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--accent); }
+  .stat span { font-size:.85rem; color:var(--muted); }
+
+  /* ──── SEARCH BAR ──── */
+  .search-section { padding:40px 24px; max-width:1000px; margin:0 auto; }
+  .search-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px;
+  }
+  .search-card select, .search-card input {
+    width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:12px 14px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:.9rem;
+    appearance:none; cursor:pointer;
+  }
+  .search-card select:focus, .search-card input:focus { outline:none; border-color:var(--accent); }
+  .search-card label { display:block; font-size:.78rem; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px; }
+  .search-card .btn-primary { align-self:flex-end; padding:12px 28px; }
+
+  /* ──── CARS GRID ──── */
+  .section { padding:40px 24px; max-width:1200px; margin:0 auto; }
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+  .section-header h2 { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:700; }
+  .filter-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+  .filter-tab {
+    background:var(--surface); border:1px solid var(--border); color:var(--muted);
+    padding:7px 16px; border-radius:999px; cursor:pointer; font-size:.85rem; transition:.2s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .filter-tab.active, .filter-tab:hover { background:var(--accent); color:#000; border-color:var(--accent); }
+  .cars-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+  .car-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    overflow:hidden; transition:.25s; cursor:pointer;
+  }
+  .car-card:hover { border-color:var(--accent); transform:translateY(-4px); box-shadow:0 12px 40px rgba(245,166,35,.12); }
+  .car-img {
+    height:160px; object-fit:cover; width:100%;
+    background:var(--surface); display:flex; align-items:center; justify-content:center;
+    font-size:3rem; overflow:hidden;
+  }
+  .car-img img { width:100%; height:100%; object-fit:cover; }
+  .car-info { padding:16px; }
+  .car-name { font-family:'Syne',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:4px; }
+  .car-type { font-size:.8rem; color:var(--muted); margin-bottom:12px; }
+  .car-specs { display:flex; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .spec { font-size:.78rem; background:var(--surface); padding:4px 10px; border-radius:6px; color:var(--muted); }
+  .car-footer { display:flex; align-items:center; justify-content:space-between; }
+  .car-price { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; }
+  .car-price span { font-size:.75rem; font-weight:400; color:var(--muted); }
+  .drive-badges { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .badge {
+    font-size:.7rem; padding:3px 9px; border-radius:999px; font-weight:500;
+    background:rgba(245,166,35,.15); color:var(--accent); border:1px solid rgba(245,166,35,.2);
+  }
+  .badge.green { background:rgba(34,197,94,.12); color:var(--green); border-color:rgba(34,197,94,.2); }
+  .book-btn {
+    background:var(--accent); color:#000; border:none; padding:8px 18px;
+    border-radius:8px; font-size:.85rem; font-weight:600; cursor:pointer; transition:.2s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .book-btn:hover { background:#f0b840; }
+
+  /* ──── FEATURES ──── */
+  .features-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-top:24px; }
+  .feature-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:24px; text-align:center; transition:.2s;
+  }
+  .feature-card:hover { border-color:var(--accent); }
+  .feature-icon { font-size:2.2rem; margin-bottom:14px; }
+  .feature-card h3 { font-family:'Syne',sans-serif; font-size:1rem; margin-bottom:8px; }
+  .feature-card p { font-size:.85rem; color:var(--muted); line-height:1.6; }
+
+  /* ──── LOGIN ──── */
+  .auth-wrap { min-height:calc(100vh - 64px); display:flex; align-items:center; justify-content:center; padding:40px 20px; }
+  .auth-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:40px; width:100%; max-width:440px;
+  }
+  .auth-card h2 { font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; margin-bottom:6px; }
+  .auth-card p { color:var(--muted); font-size:.9rem; margin-bottom:28px; }
+  .form-group { margin-bottom:18px; }
+  .form-group label { display:block; font-size:.82rem; color:var(--muted); margin-bottom:7px; text-transform:uppercase; letter-spacing:.4px; }
+  .form-group input, .form-group select {
+    width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:13px 16px; border-radius:9px; font-family:'DM Sans',sans-serif; font-size:.95rem;
+  }
+  .form-group input:focus, .form-group select:focus { outline:none; border-color:var(--accent); }
+  .auth-submit {
+    width:100%; background:var(--accent); color:#000; border:none; padding:14px;
+    border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer; transition:.2s;
+    font-family:'Syne',sans-serif; margin-top:8px;
+  }
+  .auth-submit:hover { background:#f0b840; }
+  .auth-toggle { text-align:center; margin-top:18px; font-size:.88rem; color:var(--muted); }
+  .auth-toggle a { color:var(--accent); cursor:pointer; text-decoration:none; }
+  .success-msg { background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.2); color:var(--green); padding:12px 16px; border-radius:8px; font-size:.88rem; margin-top:14px; display:none; }
+
+  /* ──── FAQ ──── */
+  .faq-wrap { max-width:760px; margin:0 auto; padding:40px 24px; }
+  .faq-wrap h2 { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; margin-bottom:8px; }
+  .faq-wrap > p { color:var(--muted); margin-bottom:36px; }
+  .faq-item { border:1px solid var(--border); border-radius:var(--radius); margin-bottom:12px; overflow:hidden; }
+  .faq-q {
+    width:100%; background:var(--card); border:none; color:var(--text); text-align:left;
+    padding:18px 20px; font-family:'DM Sans',sans-serif; font-size:.96rem; cursor:pointer;
+    display:flex; justify-content:space-between; align-items:center; transition:.2s;
+  }
+  .faq-q:hover { background:var(--surface); }
+  .faq-q.open { color:var(--accent); }
+  .faq-chevron { font-size:1.2rem; transition:.3s; }
+  .faq-q.open .faq-chevron { transform:rotate(180deg); }
+  .faq-a { max-height:0; overflow:hidden; transition:.35s ease; background:var(--surface); }
+  .faq-a.open { max-height:300px; }
+  .faq-a p { padding:16px 20px; color:var(--muted); font-size:.9rem; line-height:1.7; }
+
+  /* ──── BOOKING ──── */
+  .booking-wrap { max-width:860px; margin:0 auto; padding:40px 24px; }
+  .booking-wrap h2 { font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; margin-bottom:28px; }
+  .booking-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media(max-width:580px){ .booking-grid { grid-template-columns:1fr; } }
+  .booking-grid .form-group { margin-bottom:0; }
+  .drive-choice { display:flex; gap:12px; margin:20px 0; }
+  .drive-opt {
+    flex:1; border:1.5px solid var(--border); border-radius:var(--radius); padding:16px;
+    cursor:pointer; transition:.2s; text-align:center; background:var(--surface);
+  }
+  .drive-opt.selected { border-color:var(--accent); background:rgba(245,166,35,.08); }
+  .drive-opt .opt-icon { font-size:1.8rem; margin-bottom:6px; }
+  .drive-opt h4 { font-size:.9rem; font-family:'Syne',sans-serif; margin-bottom:4px; }
+  .drive-opt p { font-size:.78rem; color:var(--muted); }
+  .price-summary {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:24px; margin-top:24px;
+  }
+  .price-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:.9rem; }
+  .price-row:last-child { border-bottom:none; font-weight:700; font-size:1rem; color:var(--accent); }
+  .confirm-btn {
+    width:100%; background:var(--accent); color:#000; border:none; padding:15px;
+    border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer; margin-top:20px;
+    font-family:'Syne',sans-serif; transition:.2s;
+  }
+  .confirm-btn:hover { background:#f0b840; }
+
+  /* ──── MY BOOKINGS ──── */
+  .bookings-wrap { max-width:860px; margin:0 auto; padding:40px 24px; }
+  .booking-ticket {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px; margin-bottom:16px; display:flex; gap:20px; align-items:center; flex-wrap:wrap;
+  }
+  .ticket-icon { font-size:2.4rem; }
+  .ticket-info { flex:1; }
+  .ticket-info h4 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:4px; }
+  .ticket-info p { font-size:.85rem; color:var(--muted); }
+  .ticket-status { font-size:.8rem; padding:4px 12px; border-radius:999px; }
+  .status-confirmed { background:rgba(34,197,94,.12); color:var(--green); }
+  .status-pending { background:rgba(245,166,35,.12); color:var(--accent); }
+
+  /* ──── CONTACT ──── */
+  .contact-wrap { max-width:760px; margin:0 auto; padding:40px 24px; }
+  .contact-wrap h2 { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; margin-bottom:28px; }
+  .contact-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:32px; }
+  .contact-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px; text-align:center;
+  }
+  .contact-card .c-icon { font-size:2rem; margin-bottom:10px; }
+  .contact-card h4 { font-family:'Syne',sans-serif; font-size:.95rem; margin-bottom:6px; }
+  .contact-card p { font-size:.84rem; color:var(--muted); }
+
+  /* ──── MODAL ──── */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.7); backdrop-filter:blur(4px);
+    z-index:200; display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:32px; max-width:480px; width:100%; position:relative;
+    animation: scaleIn .25s ease;
+  }
+  .modal-close {
+    position:absolute; top:16px; right:16px; background:none; border:none;
+    color:var(--muted); font-size:1.4rem; cursor:pointer;
+  }
+  .modal h3 { font-family:'Syne',sans-serif; font-size:1.4rem; margin-bottom:16px; }
+
+  /* ──── TOAST ──── */
+  #toast {
+    position:fixed; bottom:28px; right:28px; z-index:300;
+    background:var(--green); color:#000; padding:12px 20px; border-radius:10px;
+    font-weight:600; font-size:.9rem; display:none;
+    animation: fadeUp .3s ease;
+  }
+
+  /* ──── ANIMATIONS ──── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scaleIn { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:scale(1); } }
+
+  /* ──── FOOTER ──── */
+  footer {
+    background:var(--surface); border-top:1px solid var(--border);
+    padding:32px 24px; text-align:center; color:var(--muted); font-size:.85rem; margin-top:40px;
+  }
+  footer .footer-logo { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; color:var(--accent); margin-bottom:8px; }
+
+  /* ──── WEATHER WIDGET ──── */
+  .weather-strip {
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:8px 24px; display:flex; align-items:center; gap:12px; font-size:.83rem; color:var(--muted);
+    position:fixed; top:64px; left:0; right:0; z-index:99;
+  }
+  .weather-strip span { color:var(--text); }
+  body { padding-top:0; }
+  .page { padding-top:104px; }
+
+  /* ──── MISC ──── */
+  .page-header { padding:32px 24px 0; max-width:1200px; margin:0 auto; }
+  .page-header h1 { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; margin-bottom:6px; }
+  .page-header p { color:var(--muted); }
+  .divider { height:1px; background:var(--border); margin:40px 0; }
+  .empty-state { text-align:center; padding:60px 20px; color:var(--muted); }
+  .empty-state .e-icon { font-size:3rem; margin-bottom:14px; }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(1) opacity(.4); }
+  select option { background:var(--card); }
+</style>
+</head>
+<body>
+
+<!-- WEATHER STRIP -->
+<div class="weather-strip" id="weatherStrip">
+  <span>🌤️</span> <span id="weatherInfo">Detecting location...</span>
+  <span style="margin-left:auto;color:var(--accent)" id="clockDisplay"></span>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Drive<span>Easy</span></div>
+  <div class="nav-links">
+    <button class="active" onclick="showPage('home')">Home</button>
+    <button onclick="showPage('cars')">Cars</button>
+    <button onclick="showPage('booking')">Book</button>
+    <button onclick="showPage('mybookings')">My Bookings</button>
+    <button onclick="showPage('faq')">FAQ</button>
+    <button onclick="showPage('contact')">Contact</button>
+  </div>
+  <div class="nav-right">
+    <span id="userDisplay"></span>
+    <button id="loginBtn" onclick="showPage('login')">Login</button>
+  </div>
+</nav>
+
+<!-- ══════════ HOME PAGE ══════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="greeting-badge" id="greetingBadge">👋 Good morning!</div>
+      <h1>Rent a Car,<br><span>Drive Your Way</span></h1>
+      <p>Affordable, reliable everyday cars. Self-drive or with a driver — your choice, your comfort.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="showPage('cars')">🚗 Browse Cars</button>
+        <button class="btn-outline" onclick="showPage('booking')">📅 Book Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Search -->
+  <div class="search-section">
+    <div class="search-card">
+      <div>
+        <label>Pick-up City</label>
+        <select id="qs-city">
+          <option>Mumbai</option><option>Pune</option><option>Delhi</option>
+          <option>Bangalore</option><option>Hyderabad</option><option>Chennai</option>
+        </select>
+      </div>
+      <div>
+        <label>Pick-up Date</label>
+        <input type="date" id="qs-from">
+      </div>
+      <div>
+        <label>Return Date</label>
+        <input type="date" id="qs-to">
+      </div>
+      <div>
+        <label>Drive Option</label>
+        <select id="qs-drive">
+          <option>Self Drive</option>
+          <option>With Driver</option>
+        </select>
+      </div>
+      <div>
+        <button class="btn-primary" onclick="quickSearch()">Search Cars</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="section">
+    <div class="section-header"><h2>Why DriveEasy?</h2></div>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon">🔑</div><h3>Self Drive</h3><p>Take the wheel yourself. Simple, flexible, and cost-effective rentals for any journey.</p></div>
+      <div class="feature-card"><div class="feature-icon">🧑‍✈️</div><h3>Driver Included</h3><p>Sit back and relax with our professional, verified drivers at your service.</p></div>
+      <div class="feature-card"><div class="feature-icon">✅</div><h3>Verified Cars</h3><p>All cars are regularly serviced and inspected for your safety and comfort.</p></div>
+      <div class="feature-card"><div class="feature-icon">💰</div><h3>Best Price</h3><p>Transparent pricing with no hidden charges. Pay only for what you use.</p></div>
+      <div class="feature-card"><div class="feature-icon">📱</div><h3>Easy Booking</h3><p>Book in minutes from your phone. Instant confirmation with SMS alerts.</p></div>
+      <div class="feature-card"><div class="feature-icon">🛡️</div><h3>Full Insurance</h3><p>Every rental comes with comprehensive insurance coverage for peace of mind.</p></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="section" style="text-align:center;padding-top:0">
+    <div class="stats" style="justify-content:center">
+      <div class="stat"><strong>15,000+</strong><span>Happy Customers</span></div>
+      <div class="stat"><strong>200+</strong><span>Cars Available</span></div>
+      <div class="stat"><strong>20+</strong><span>Cities Covered</span></div>
+      <div class="stat"><strong>4.8★</strong><span>Average Rating</span></div>
+    </div>
+  </div>
+  <footer><div class="footer-logo">DriveEasy</div><p>© 2025 DriveEasy Car Rental. All rights reserved.</p></footer>
+</div>
+
+<!-- ══════════ CARS PAGE ══════════ -->
+<div id="page-cars" class="page">
+  <div class="page-header">
+    <h1>Our Fleet</h1>
+    <p>Choose from a wide range of everyday, reliable cars</p>
+  </div>
+  <div class="section" style="padding-top:20px">
+    <div class="section-header" style="flex-wrap:wrap;gap:14px">
+      <div class="filter-tabs" id="carFilters">
+        <button class="filter-tab active" onclick="filterCars('all',this)">All Cars</button>
+        <button class="filter-tab" onclick="filterCars('hatchback',this)">Hatchback</button>
+        <button class="filter-tab" onclick="filterCars('sedan',this)">Sedan</button>
+        <button class="filter-tab" onclick="filterCars('suv',this)">SUV</button>
+        <button class="filter-tab" onclick="filterCars('mpv',this)">MPV</button>
+      </div>
+    </div>
+    <div class="cars-grid" id="carsGrid"></div>
+  </div>
+  <footer><div class="footer-logo">DriveEasy</div><p>© 2025 DriveEasy Car Rental.</p></footer>
+</div>
+
+<!-- ══════════ BOOKING PAGE ══════════ -->
+<div id="page-booking" class="page">
+  <div class="booking-wrap">
+    <h2>📅 Book Your Car</h2>
+    <div class="booking-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="b-name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="b-phone" placeholder="+91 9876543210">
+      </div>
+      <div class="form-group">
+        <label>Pick-up City</label>
+        <select id="b-city">
+          <option>Mumbai</option><option>Pune</option><option>Delhi</option>
+          <option>Bangalore</option><option>Hyderabad</option><option>Chennai</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Car</label>
+        <select id="b-car"></select>
+      </div>
+      <div class="form-group">
+        <label>Pick-up Date</label>
+        <input type="date" id="b-from">
+      </div>
+      <div class="form-group">
+        <label>Return Date</label>
+        <input type="date" id="b-to">
+      </div>
+    </div>
+
+    <p style="font-size:.9rem;color:var(--muted);margin-top:20px;margin-bottom:8px">Drive Option</p>
+    <div class="drive-choice">
+      <div class="drive-opt selected" id="opt-self" onclick="selectDrive('self')">
+        <div class="opt-icon">🔑</div>
+        <h4>Self Drive</h4>
+        <p>You drive at your own pace</p>
+      </div>
+      <div class="drive-opt" id="opt-driver" onclick="selectDrive('driver')">
+        <div class="opt-icon">🧑‍✈️</div>
+        <h4>With Driver</h4>
+        <p>+₹700/day driver charge</p>
+      </div>
+    </div>
+
+    <div class="price-summary" id="priceSummary">
+      <div class="price-row"><span>Car Rental</span><span id="ps-rental">₹0</span></div>
+      <div class="price-row" id="ps-driver-row" style="display:none"><span>Driver Charge</span><span id="ps-driver">₹0</span></div>
+      <div class="price-row"><span>Insurance</span><span>₹200</span></div>
+      <div class="price-row"><span>Total</span><span id="ps-total">₹200</span></div>
+    </div>
+
+    <button class="confirm-btn" onclick="confirmBooking()">✅ Confirm Booking</button>
+  </div>
+  <footer><div class="footer-logo">DriveEasy</div><p>© 2025 DriveEasy Car Rental.</p></footer>
+</div>
+
+<!-- ══════════ MY BOOKINGS ══════════ -->
+<div id="page-mybookings" class="page">
+  <div class="bookings-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <h2 style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800">My Bookings</h2>
+      <button class="btn-outline" onclick="showPage('booking')" style="font-size:.85rem;padding:8px 16px">+ New Booking</button>
+    </div>
+    <div id="bookingsList"></div>
+  </div>
+  <footer><div class="footer-logo">DriveEasy</div><p>© 2025 DriveEasy Car Rental.</p></footer>
+</div>
+
+<!-- ══════════ FAQ PAGE ══════════ -->
+<div id="page-faq" class="page">
+  <div class="faq-wrap">
+    <h2>Frequently Asked Questions</h2>
+    <p>Everything you need to know about DriveEasy rentals</p>
+    <div id="faqList"></div>
+  </div>
+  <footer><div class="footer-logo">DriveEasy</div><p>© 2025 DriveEasy Car Rental.</p></footer>
+</div>
+
+<!-- ══════════ CONTACT PAGE ══════════ -->
+<div id="page-contact" class="page">
+  <div class="contact-wrap">
+    <h2>Get In Touch</h2>
+    <div class="contact-grid">
+      <div class="contact-card"><div class="c-icon">📞</div><h4>Phone</h4><p>+91 9209283490<br>Mon–Sat 8am–8pm</p></div>
+      <div class="contact-card"><div class="c-icon">✉️</div><h4>Email</h4><p>support@driveeasy.in<br>24hr response time</p></div>
+      <div class="contact-card"><div class="c-icon">📍</div><h4>Head Office</h4><p>sambhajinagar, Maharashtra<br>India 431001</p></div>
+      <div class="contact-card"><div class="c-icon">💬</div><h4>Live Chat</h4><p>Available on app<br>24/7 support</p></div>
+    </div>
+    <div class="auth-card" style="max-width:100%">
+      <h2 style="font-size:1.3rem">Send Us a Message</h2>
+      <p>We'll reply within 24 hours</p>
+      <div class="form-group"><label>Your Name</label><input type="text" placeholder="Full name"></div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Message</label><input type="text" placeholder="How can we help?"></div>
+      <button class="auth-submit" onclick="showToast('Message sent! We will reply soon.')">Send Message</button>
+    </div>
+  </div>
+  <footer><div class="footer-logo">DriveEasy</div><p>© 2025 DriveEasy Car Rental.</p></footer>
+</div>
+<!-- ══════════ LOGIN PAGE ══════════ -->
+<div id="page-login" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2 id="authTitle">Welcome Back</h2>
+      <p id="authSubtitle">Sign in to manage your bookings</p>
+      <div id="loginForm">
+        <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="you@email.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+        <button class="auth-submit" onclick="doLogin()">Sign In →</button>
+        <div class="auth-toggle">Don't have an account? <a onclick="toggleAuth('register')">Sign Up</a></div>
+      </div>
+      <div id="registerForm" style="display:none">
+        <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="Your name"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="you@email.com"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="reg-phone" placeholder="+91 9876543210"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Create password"></div>
+        <button class="auth-submit" onclick="doRegister()">Create Account →</button>
+        <div class="auth-toggle">Already have an account? <a onclick="toggleAuth('login')">Sign In</a></div>
+      </div>
+      <div class="success-msg" id="authSuccess"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 id="modalCarName">Book Car</h3>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:20px">Select drive option and proceed to booking form</p>
+    <div class="drive-choice" style="margin-bottom:20px">
+      <div class="drive-opt selected" id="modal-self" onclick="selectModalDrive('self')">
+        <div class="opt-icon">🔑</div><h4>Self Drive</h4><p>Drive yourself</p>
+      </div>
+      <div class="drive-opt" id="modal-driver" onclick="selectModalDrive('driver')">
+        <div class="opt-icon">🧑‍✈️</div><h4>With Driver</h4><p>+₹700/day</p>
+      </div>
+    </div>
+    <button class="confirm-btn" onclick="proceedFromModal()">Proceed to Booking</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────
+const CARS = [
+  { id:1, name:'Maruti Swift',      type:'hatchback', emoji:'🚗', price:899,  seats:5, fuel:'Petrol', trans:'Manual',    img:'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=400&q=80' },
+  { id:2, name:'Hyundai i20',       type:'hatchback', emoji:'🚙', price:999,  seats:5, fuel:'Petrol', trans:'Automatic', img:'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=400&q=80' },
+  { id:3, name:'Honda City',        type:'sedan',     emoji:'🚘', price:1299, seats:5, fuel:'Petrol', trans:'Automatic', img:'https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&q=80' },
+  { id:4, name:'Maruti Dzire',      type:'sedan',     emoji:'🚕', price:1099, seats:5, fuel:'Petrol', trans:'Manual',    img:'https://images.unsplash.com/photo-1570733577524-3a047079e80d?w=400&q=80' },
+  { id:5, name:'Hyundai Creta',     type:'suv',       emoji:'🚐', price:1599, seats:5, fuel:'Diesel', trans:'Automatic', img:'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=400&q=80' },
+  { id:6, name:'Tata Nexon',        type:'suv',       emoji:'🚙', price:1399, seats:5, fuel:'Petrol', trans:'Automatic', img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400&q=80' },
+  { id:7, name:'Mahindra Scorpio',  type:'suv',       emoji:'🚌', price:1799, seats:7, fuel:'Diesel', trans:'Manual',    img:'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400&q=80' },
+  { id:8, name:'Toyota Innova',     type:'mpv',       emoji:'🚐', price:1999, seats:7, fuel:'Diesel', trans:'Manual',    img:'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=400&q=80' },
+  { id:9, name:'Maruti Ertiga',     type:'mpv',       emoji:'🚐', price:1499, seats:7, fuel:'Petrol', trans:'Automatic', img:'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=400&q=80' },
+  { id:10,name:'Renault Triber',    type:'mpv',       emoji:'🚗', price:1199, seats:7, fuel:'Petrol', trans:'Manual',    img:'https://images.unsplash.com/photo-1490902931801-d6f80ca94fe4?w=400&q=80' },
+];
+
+const FAQS = [
+  { q:'What documents do I need to rent a car?', a:"You need a valid driver's license, Aadhaar card or passport, and a credit/debit card. For outstation trips, a copy of your license must match the rental agreement." },
+  { q:'Can I rent a car with a driver?', a:'Yes! We offer both self-drive and driver-included options. Simply select "With Driver" when booking and a verified professional driver will be assigned to you at a charge of ₹700/day.' },
+  { q:'What is the minimum rental period?', a:'The minimum rental period is 12 hours for local use and 1 full day for outstation trips. You can rent for as long as you need.' },
+  { q:'Is fuel included in the rental?', a:'Fuel is not included in the base rental price. For self-drive, you pay for fuel yourself. For driver-included rentals, fuel is charged separately based on actual usage.' },
+  { q:'What happens if I return the car late?', a:'Late returns are charged at ₹200 per hour up to 3 hours. Beyond that, a full day rental charge applies. Please contact us if you need an extension.' },
+  { q:'Is insurance included?', a:'Yes, basic third-party insurance (₹200) is included with every rental. You can opt for comprehensive coverage for additional ₹300/day at the time of booking.' },
+  { q:'Can I cancel my booking?', a:'Free cancellation is available up to 24 hours before pickup. Cancellations within 24 hours may incur a 20% charge. No-shows are charged the full amount.' },
+  { q:'What fuel types are available?', a:'We have both petrol and diesel cars available. Diesel cars are recommended for longer trips due to better fuel efficiency.' },
+  { q:'Do you offer airport pickup?', a:'Yes! We offer airport pickup and drop services at all major airports. Please mention this during booking so we can arrange the timing.' },
+  { q:'What if the car breaks down?', a:"We provide 24/7 roadside assistance. Call our helpline 1800-123-4567 and we'll send help or a replacement car within 2 hours." },
+];
+
+// ── STATE ──────────────────────────────────────────
+let currentUser = JSON.parse(localStorage.getItem('de_user') || 'null');
+let bookings = JSON.parse(localStorage.getItem('de_bookings') || '[]');
+let selectedDrive = 'self';
+let modalCar = null;
+let modalDrive = 'self';
+
+// ── INIT ──────────────────────────────────────────
+window.onload = () => {
+  setDateDefaults();
+  updateAuthUI();
+  renderCars(CARS);
+  populateCarSelect();
+  renderFAQ();
+  startClock();
+  setGreeting();
+  getWeather();
+};
+
+function setDateDefaults() {
+  const today = new Date().toISOString().split('T')[0];
+  const tomorrow = new Date(Date.now()+86400000).toISOString().split('T')[0];
+  ['qs-from','b-from'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=today; });
+  ['qs-to','b-to'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=tomorrow; });
+}
+
+// ── CLOCK & GREETING ──────────────────────────────
+function startClock() {
+  const update = () => {
+    const now = new Date();
+    document.getElementById('clockDisplay').textContent =
+      now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  };
+  update(); setInterval(update, 1000);
+}
+
+function setGreeting() {
+  const h = new Date().getHours();
+  let g = h<12 ? '☀️ Good Morning' : h<17 ? '🌤️ Good Afternoon' : h<21 ? '🌆 Good Evening' : '🌙 Good Night';
+  const badge = document.getElementById('greetingBadge');
+  if (badge) badge.textContent = currentUser ? `${g}, ${currentUser.name}!` : `${g}! Ready to drive?`;
+}
+
+// ── WEATHER ──────────────────────────────────────
+function getWeather() {
+  const weathers = [
+    { icon:'☀️', desc:'Sunny, 32°C — Great day for a drive!' },
+    { icon:'⛅', desc:'Partly Cloudy, 28°C — Good visibility.' },
+    { icon:'🌧️', desc:'Light Rain, 24°C — Drive safe!' },
+    { icon:'🌤️', desc:'Clear, 30°C — Perfect driving weather.' },
+  ];
+  const w = weathers[Math.floor(Math.random()*weathers.length)];
+  document.getElementById('weatherInfo').innerHTML =
+    `${w.icon} <span>${w.desc}</span> &nbsp;|&nbsp; sambhajinagar, Maharashtra`;
+}
+
+// ── PAGE NAVIGATION ──────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const idx = ['home','cars','booking','mybookings','faq','contact','login'].indexOf(name);
+  if(idx>=0 && idx<6) document.querySelectorAll('.nav-links button')[idx].classList.add('active');
+  if(name==='mybookings') renderBookings();
+  if(name==='booking') calcPrice();
+  window.scrollTo(0,0);
+}
+
+// ── CARS ──────────────────────────────────────────
+function renderCars(list) {
+  const grid = document.getElementById('carsGrid');
+  grid.innerHTML = list.map(c => `
+    <div class="car-card">
+      <div class="car-img"><img src="${c.img}" alt="${c.name}" loading="lazy" onerror="this.parentElement.innerHTML='${c.emoji}'"></div>
+      <div class="car-info">
+        <div class="car-name">${c.name}</div>
+        <div class="car-type">${c.type.charAt(0).toUpperCase()+c.type.slice(1)} · ${c.seats} Seats</div>
+        <div class="car-specs">
+          <span class="spec">⛽ ${c.fuel}</span>
+          <span class="spec">⚙️ ${c.trans}</span>
+          <span class="spec">👥 ${c.seats} Seats</span>
+        </div>
+        <div class="drive-badges">
+          <span class="badge">🔑 Self Drive</span>
+          <span class="badge green">🧑‍✈️ Driver Available</span>
+        </div>
+        <div class="car-footer">
+          <div class="car-price">₹${c.price}<span>/day</span></div>
+          <button class="book-btn" onclick="openBookModal(${c.id})">Book Now</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterCars(type, btn) {
+  document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCars(type==='all' ? CARS : CARS.filter(c=>c.type===type));
+}
+
+// ── BOOK MODAL ──────────────────────────────────
+function openBookModal(id) {
+  modalCar = CARS.find(c=>c.id===id);
+  modalDrive = 'self';
+  document.getElementById('modalCarName').textContent = '🚗 ' + modalCar.name;
+  document.getElementById('modal-self').classList.add('selected');
+  document.getElementById('modal-driver').classList.remove('selected');
+  document.getElementById('bookModal').classList.add('open');
+}
+function closeModal() { document.getElementById('bookModal').classList.remove('open'); }
+function selectModalDrive(v) {
+  modalDrive = v;
+  document.getElementById('modal-self').classList.toggle('selected',v==='self');
+  document.getElementById('modal-driver').classList.toggle('selected',v==='driver');
+}
+function proceedFromModal() {
+  closeModal();
+  if(modalCar) {
+    document.getElementById('b-car').value = modalCar.name;
+    selectedDrive = modalDrive;
+    document.getElementById('opt-self').classList.toggle('selected',modalDrive==='self');
+    document.getElementById('opt-driver').classList.toggle('selected',modalDrive==='driver');
+    calcPrice();
+  }
+  showPage('booking');
+}
+
+// ── BOOKING ──────────────────────────────────────
+function populateCarSelect() {
+  const sel = document.getElementById('b-car');
+  sel.innerHTML = CARS.map(c=>`<option>${c.name}</option>`).join('');
+}
+
+function selectDrive(v) {
+  selectedDrive = v;
+  document.getElementById('opt-self').classList.toggle('selected',v==='self');
+  document.getElementById('opt-driver').classList.toggle('selected',v==='driver');
+  calcPrice();
+}
+
+function calcPrice() {
+  const from = document.getElementById('b-from')?.value;
+  const to = document.getElementById('b-to')?.value;
+  const carName = document.getElementById('b-car')?.value;
+  const car = CARS.find(c=>c.name===carName) || CARS[0];
+  let days = 1;
+  if(from && to) {
+    const d = (new Date(to)-new Date(from))/(1000*60*60*24);
+    days = Math.max(1, Math.round(d));
+  }
+  const rental = car.price * days;
+  const driver = selectedDrive==='driver' ? 700*days : 0;
+  const total = rental + driver + 200;
+  document.getElementById('ps-rental').textContent = '₹'+rental;
+  document.getElementById('ps-driver-row').style.display = driver>0?'flex':'none';
+  document.getElementById('ps-driver').textContent = '₹'+driver;
+  document.getElementById('ps-total').textContent = '₹'+total;
+}
+document.addEventListener('change', e => {
+  if(['b-from','b-to','b-car'].includes(e.target.id)) calcPrice();
+});
+
+function confirmBooking() {
+  const name = document.getElementById('b-name').value.trim();
+  const phone = document.getElementById('b-phone').value.trim();
+  const from = document.getElementById('b-from').value;
+  const to = document.getElementById('b-to').value;
+  const car = document.getElementById('b-car').value;
+  const city = document.getElementById('b-city').value;
+  if(!name||!phone||!from||!to) { showToast('⚠️ Please fill all fields!'); return; }
+  const booking = {
+    id: Date.now(), name, phone, car, city, from, to,
+    drive: selectedDrive, total: document.getElementById('ps-total').textContent,
+    status:'confirmed', date: new Date().toLocaleDateString('en-IN')
+  };
+  bookings.push(booking);
+  localStorage.setItem('de_bookings', JSON.stringify(bookings));
+  showToast('🎉 Booking confirmed! Check "My Bookings".');
+  showPage('mybookings');
+}
+
+// ── MY BOOKINGS ──────────────────────────────────
+function renderBookings() {
+  const wrap = document.getElementById('bookingsList');
+  if(!bookings.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="e-icon">📭</div><p>No bookings yet.</p></div>';
+    return;
+  }
+  wrap.innerHTML = bookings.slice().reverse().map(b=>`
+    <div class="booking-ticket">
+      <div class="ticket-icon">🚗</div>
+      <div class="ticket-info">
+        <h4>${b.car} — ${b.drive==='self'?'🔑 Self Drive':'🧑‍✈️ With Driver'}</h4>
+        <p>📍 ${b.city} &nbsp;|&nbsp; 📅 ${b.from} → ${b.to} &nbsp;|&nbsp; 👤 ${b.name}</p>
+        <p style="margin-top:4px;color:var(--accent);font-weight:600">${b.total}</p>
+      </div>
+      <span class="ticket-status status-confirmed">✅ Confirmed</span>
+    </div>`).join('');
+}
+
+// ── FAQ ──────────────────────────────────────────
+function renderFAQ() {
+  document.getElementById('faqList').innerHTML = FAQS.map((f,i)=>`
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFAQ(${i},this)">
+        <span>${f.q}</span>
+        <span class="faq-chevron">▼</span>
+      </button>
+      <div class="faq-a" id="faq-a-${i}">
+        <p>${f.a}</p>
+      </div>
+    </div>`).join('');
+}
+function toggleFAQ(i, btn) {
+  const ans = document.getElementById('faq-a-'+i);
+  const isOpen = ans.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(a=>a.classList.remove('open'));
+  document.querySelectorAll('.faq-q').forEach(b=>b.classList.remove('open'));
+  if(!isOpen) { ans.classList.add('open'); btn.classList.add('open'); }
+}
+
+// ── AUTH ──────────────────────────────────────────
+function toggleAuth(mode) {
+  const isLogin = mode==='login';
+  document.getElementById('loginForm').style.display = isLogin?'block':'none';
+  document.getElementById('registerForm').style.display = isLogin?'none':'block';
+  document.getElementById('authTitle').textContent = isLogin?'Welcome Back':'Create Account';
+  document.getElementById('authSubtitle').textContent = isLogin?'Sign in to your account':'Join DriveEasy today';
+  document.getElementById('authSuccess').style.display='none';
+}
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(!email||!pass){showToast('⚠️ Enter email and password');return;}
+  const users = JSON.parse(localStorage.getItem('de_users')||'[]');
+  const user = users.find(u=>u.email===email && u.pass===pass);
+  if(!user){showToast('❌ Invalid credentials');return;}
+  currentUser=user; localStorage.setItem('de_user',JSON.stringify(user));
+  updateAuthUI(); showSuccess('authSuccess','Login successful! Redirecting...');
+  setTimeout(()=>showPage('home'),1200);
+}
+function doRegister() {
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const phone=document.getElementById('reg-phone').value.trim();
+  const pass=document.getElementById('reg-pass').value;
+  if(!name||!email||!pass){showToast('⚠️ Fill all fields');return;}
+  const users=JSON.parse(localStorage.getItem('de_users')||'[]');
+  if(users.find(u=>u.email===email)){showToast('❌ Email already registered');return;}
+  const user={name,email,phone,pass};
+  users.push(user); localStorage.setItem('de_users',JSON.stringify(users));
+  currentUser=user; localStorage.setItem('de_user',JSON.stringify(user));
+  updateAuthUI(); showSuccess('authSuccess','Account created! Welcome to DriveEasy 🎉');
+  setTimeout(()=>showPage('home'),1400);
+}
+function updateAuthUI() {
+  const disp=document.getElementById('userDisplay');
+  const btn=document.getElementById('loginBtn');
+  if(currentUser){
+    disp.textContent='👤 '+currentUser.name; disp.style.display='block';
+    btn.textContent='Logout'; btn.onclick=doLogout;
+    setGreeting();
+  } else {
+    disp.style.display='none';
+    btn.textContent='Login'; btn.onclick=()=>showPage('login');
+  }
+}
+function doLogout(){
+  currentUser=null; localStorage.removeItem('de_user');
+  updateAuthUI(); setGreeting(); showToast('👋 Logged out');
+}
+function showSuccess(id,msg){
+  const el=document.getElementById(id);
+  el.textContent=msg; el.style.display='block';
+}
+
+// ── QUICK SEARCH ──────────────────────────────────
+function quickSearch() {
+  showPage('cars');
+  showToast('🔍 Showing available cars!');
+}
+
+// ── TOAST ──────────────────────────────────────────
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+</script>
+</body>
+</html>
